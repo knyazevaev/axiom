@@ -28,29 +28,8 @@ pub fn install() -> Result<PathBuf> {
             "не удалось скопировать axiom.exe — закройте установленную копию и повторите",
         )?;
     }
-    // fs::copy (CopyFileExW) переносит и потоки NTFS, с ними — метку «скачано из
-    // интернета» (Zone.Identifier) с файла из «Загрузок». С ней Windows на каждом
-    // запуске установленной копии спрашивала «Не удаётся проверить издателя».
-    // Снимаем и тогда, когда «Установить» нажали в уже установленной копии.
-    strip_web_mark(&target);
     reregister(&target)?;
     Ok(target)
-}
-
-/// Снимает с файла метку «скачано из интернета» (поток `Zone.Identifier`, Mark of the
-/// Web). Метки нет — ничего не делает. Только для файлов, которые Axiom сам положил
-/// в свою папку: установленной копии и её обновления.
-pub fn strip_web_mark(path: &Path) {
-    let mut stream = path.as_os_str().to_owned();
-    stream.push(":Zone.Identifier");
-    match fs::remove_file(&stream) {
-        Ok(()) => eprintln!("снята метка «из интернета»: {}", path.display()),
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
-        Err(err) => eprintln!(
-            "не удалось снять метку «из интернета» с {}: {err}",
-            path.display()
-        ),
-    }
 }
 
 /// Регистрация и ярлык для установленного exe.
@@ -248,23 +227,6 @@ mod tests {
         // Заголовок .lnk: размер 0x4C и CLSID ShellLink.
         assert!(bytes.len() > 0x4C);
         assert_eq!(&bytes[..4], &[0x4C, 0, 0, 0]);
-        Ok(())
-    }
-
-    #[test]
-    fn web_mark_is_stripped() -> Result<()> {
-        let dir = tempfile::tempdir()?;
-        let file = dir.path().join("axiom.exe");
-        fs::write(&file, b"exe")?;
-        let mut stream = file.as_os_str().to_owned();
-        stream.push(":Zone.Identifier");
-        fs::write(&stream, "[ZoneTransfer]\r\nZoneId=3\r\n")?;
-        assert!(fs::metadata(&stream).is_ok());
-        strip_web_mark(&file);
-        assert!(fs::metadata(&stream).is_err());
-        // Сам файл на месте, а снять метку ещё раз — не ошибка.
-        assert_eq!(fs::read(&file)?, b"exe");
-        strip_web_mark(&file);
         Ok(())
     }
 
