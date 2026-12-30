@@ -1,4 +1,5 @@
-#![allow(dead_code)] // Удалённый помощник отключён; оставлен исходник для обратной совместимости.
+#![allow(dead_code)]
+// Удалённый помощник отключён; оставлен исходник для обратной совместимости.
 
 //! ИИ-агент помощника. Вопрос из чата помощника (ui/helper.js, ui/agent.js) уходит
 //! модели через посредника на Cloudflare (`server/helper-ai`), ответ — что сказать
@@ -85,7 +86,7 @@ fn fetch(url: &str, body: &str) -> Result<Value, String> {
         "--data-binary",
         "@-",
         "--write-out",
-        "\n%{http_code}",
+        "\\n%{http_code}",
     ]);
     if url.starts_with("https://") {
         cmd.args(["--proto", "=https"]);
@@ -116,7 +117,7 @@ fn fetch(url: &str, body: &str) -> Result<Value, String> {
 
 /// Вывод curl: тело ответа, перевод строки, код HTTP.
 fn parse(out: &str) -> Result<Value, String> {
-    let (body, code) = out.rsplit_once('\n').ok_or("net")?;
+    let (body, code) = out.rsplit_once('\\n').ok_or("net")?;
     let code: u16 = code.trim().parse().map_err(|_| "net")?;
     let value: Option<Value> = serde_json::from_str(body).ok();
     if code == 200 {
@@ -142,20 +143,20 @@ mod tests {
 
     #[test]
     fn answer_is_read_from_curl_output() {
-        let v = parse("{\"say\":\"Открываю\",\"do\":[],\"need\":null}\n200").unwrap();
+        let v = parse("{\\"say\\":\\"Открываю\\",\\"do\\":[],\\"need\\":null}\\n200").unwrap();
         assert_eq!(v["say"], "Открываю");
-        assert_eq!(parse("{\"error\":\"limit\"}\n429").unwrap_err(), "limit");
-        assert_eq!(parse("{\"error\":\"slow\"}\n429").unwrap_err(), "slow");
+        assert_eq!(parse("{\\"error\\":\\"limit\\"}\\n429").unwrap_err(), "limit");
+        assert_eq!(parse("{\\"error\\":\\"slow\\"}\\n429").unwrap_err(), "slow");
         assert_eq!(
-            parse("<html>Bad gateway</html>\n502").unwrap_err(),
+            parse("<html>Bad gateway</html>\\n502").unwrap_err(),
             "upstream"
         );
         assert_eq!(
-            parse("{\"error\":\"<script>\"}\n400").unwrap_err(),
+            parse("{\\"error\\":\\"<script>\\"}\\n400").unwrap_err(),
             "upstream"
         );
-        assert_eq!(parse("\n000").unwrap_err(), "net");
-        assert_eq!(parse("[1,2]\n200").unwrap_err(), "upstream");
+        assert_eq!(parse("\\n000").unwrap_err(), "net");
+        assert_eq!(parse("[1,2]\\n200").unwrap_err(), "upstream");
         assert_eq!(parse("").unwrap_err(), "net");
     }
 
