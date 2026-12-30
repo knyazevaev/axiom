@@ -24,9 +24,6 @@ pub mod webview2;
 #[cfg(windows)]
 mod windows;
 
-#[cfg(windows)]
-pub use windows::strip_web_mark;
-
 use std::path::PathBuf;
 
 use serde::Serialize;
