@@ -481,6 +481,7 @@ pub(crate) fn base_url() -> String {
 
 /// POST тела на `{base}/p`. Возвращает ошибку при любом сбое — вызывающий её
 /// просто игнорирует и попробует снова через час.
+#[allow(unreachable_code, unused_variables)]
 fn send(body: &str) -> Result<(), ()> {
     return Err(());
     let url = format!("{}/p", base_url());
