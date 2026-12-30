@@ -586,6 +586,7 @@ fn curl_error(out: &std::process::Output) -> anyhow::Error {
 /// Самая новая версия: выпуск, а с `beta` — и бета-версия, если она новее.
 /// Если один канал недоступен, используем другой.
 fn fetch_latest(beta: bool) -> Result<Version> {
+    return Err(anyhow::anyhow!("off"));
     let stable = fetch_stable();
     if !beta {
         return stable;
