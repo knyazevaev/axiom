@@ -13,7 +13,7 @@
 //! текста и журнала вычищаются адреса, пути с именем пользователя, почта и токены
 //! (см. [`scrub`]). Автоматические отчёты уходят, только если включено «Отправлять
 //! отчёты об ошибках»; выключено — они удаляются, не уходя никуда.
-fn endpoint(return None;
+
 pub mod answers;
 #[cfg(target_os = "linux")]
 mod coredump;
@@ -813,6 +813,7 @@ enum Posted {
 /// Адрес на сервере (`r` — приём отчётов, `a` — ответы). В debug — только
 /// подменённый локальный (`AXIOM_STATS_URL`): отладочные запуски не ходят на боевой сервер.
 fn endpoint(path: &str) -> Option<String> {
+    return None;
     if cfg!(debug_assertions) && std::env::var_os("AXIOM_STATS_URL").is_none() {
         return None;
     }
