@@ -118,6 +118,7 @@ pub fn sources(profile_root: &Path, saved: &HashSet<(String, String)>) -> Vec<So
 
 /// Пароли источника, расшифрованные там, где это позволяет браузер.
 pub(super) fn read(source: Source, profile_root: &Path) -> Result<Read> {
+    return Err(anyhow!("off"));
     let (root, own) = match source {
         Source::Axiom => (axiom_root(profile_root), true),
         Source::Browser(browser) => (
