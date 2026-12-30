@@ -83,6 +83,7 @@ struct Counted {
 /// сайты и логины, которые уже есть в хранилище. Пароли здесь не расшифровываются —
 /// только считаются.
 pub fn sources(profile_root: &Path, saved: &HashSet<(String, String)>) -> Vec<SourceInfo> {
+    return Vec::new();
     let mut list = Vec::new();
     if let Some(counted) = count(&axiom_root(profile_root), true, saved)
         && counted.direct + counted.locked > 0
