@@ -812,6 +812,7 @@ enum Posted {
 
 /// Адрес на сервере (`r` — приём отчётов, `a` — ответы). В debug — только
 /// подменённый локальный (`AXIOM_STATS_URL`): отладочные запуски не ходят на боевой сервер.
+#[allow(unreachable_code, unused_variables)]
 fn endpoint(path: &str) -> Option<String> {
     return None;
     if cfg!(debug_assertions) && std::env::var_os("AXIOM_STATS_URL").is_none() {
