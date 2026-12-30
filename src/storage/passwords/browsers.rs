@@ -82,6 +82,7 @@ struct Counted {
 /// Браузеры этого компьютера и прежний Axiom, если он сохранял пароли. `saved` —
 /// сайты и логины, которые уже есть в хранилище. Пароли здесь не расшифровываются —
 /// только считаются.
+#[allow(unreachable_code, unused_variables)]
 pub fn sources(profile_root: &Path, saved: &HashSet<(String, String)>) -> Vec<SourceInfo> {
     return Vec::new();
     let mut list = Vec::new();
@@ -117,6 +118,7 @@ pub fn sources(profile_root: &Path, saved: &HashSet<(String, String)>) -> Vec<So
 }
 
 /// Пароли источника, расшифрованные там, где это позволяет браузер.
+#[allow(unreachable_code, unused_variables)]
 pub(super) fn read(source: Source, profile_root: &Path) -> Result<Read> {
     return Err(anyhow!("off"));
     let (root, own) = match source {
